@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Furniture Shop</title></head>
+<body style="background:#1a120b">
+<script>
+/* opens the right page: logged in -> shop / owner panel, otherwise -> login */
+let go = "security.html";
+try {
+  const s = JSON.parse(localStorage.getItem("demo_session"));
+  if (s && s.exp > Date.now()) go = s.role === "owner" ? "owner.html" : "furnichar_shop.html";
+} catch (e) {}
+location.replace(go);
+</script>
+<noscript><a href="security.html">Open the shop</a></noscript>
+</body></html>
