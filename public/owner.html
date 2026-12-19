@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owner Panel | Vikramadithyan Furniture Shop</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:Georgia,serif; }
+body { background:#1a120b; color:#2c2c2c; min-height:100vh; line-height:1.6; }
+#loader { position:fixed; inset:0; background:#0c0804; z-index:99; display:flex; flex-direction:column; justify-content:center; align-items:center; color:#d5aea1; letter-spacing:3px; font-style:italic; transition:opacity .6s, visibility .6s; }
+.spin { width:50px; height:50px; border:3px solid #3c2a21; border-top-color:#d5aea1; border-radius:50%; animation:spin 1s linear infinite; margin-bottom:20px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+nav { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding:18px 5%; background:#0c0804; border-bottom:1px solid #3c2a21; }
+.navleft { display:flex; align-items:center; gap:14px; }
+.brand { color:#d5aea1; letter-spacing:3px; text-transform:uppercase; font-style:italic; }
+.links { display:flex; flex-wrap:wrap; gap:18px; }
+.links button { background:none; border:0; border-bottom:2px solid transparent; color:#a68966; font-size:1rem; font-style:italic; cursor:pointer; }
+.links button.active { color:#d5aea1; border-color:#d5aea1; }
+.links button.shoplink { border:1px solid #a68966; border-radius:20px; padding:2px 14px; color:#d5aea1; }
+.links button.shoplink:hover { background:#a68966; color:#0c0804; }
+main { max-width:1100px; margin:28px auto; padding:0 14px; }
+.card { background:#fff; border-radius:14px; padding:24px; box-shadow:0 14px 40px rgba(0,0,0,.45); }
+h2 { font-weight:500; letter-spacing:2px; text-transform:uppercase; font-size:1.25rem; margin-bottom:12px; }
+input { width:100%; padding:12px 14px; background:#f5f5f7; border:1px solid #e0dcd5; border-radius:8px; font-size:15px; margin-bottom:14px; }
+input:focus { outline:2px solid #a68966; }
+.btn { padding:9px 16px; background:#2c2c2c; color:#fff; border:1px solid #2c2c2c; border-radius:8px; cursor:pointer; }
+.btn.light { background:#fff; color:#2c2c2c; }
+.btn.red { background:#c0392b; border-color:#c0392b; }
+.row { display:flex; flex-wrap:wrap; align-items:center; gap:14px; border:1px solid #e0dcd5; border-radius:10px; padding:12px; margin-bottom:12px; }
+.row .info { flex:1; min-width:180px; }
+.row img { width:90px; height:90px; object-fit:cover; border-radius:8px; }
+.muted { color:#737373; font-size:.9rem; }
+.tag { display:inline-block; padding:2px 12px; border-radius:20px; font-size:.85rem; background:#fdf0d5; color:#8a5a00; }
+.tag.Delivered { background:#e0f4e7; color:#0d6e63; }
+.tag.Cancelled { background:#fbe5e2; color:#a93226; }
+.grid { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:14px; }
+@media (max-width:900px) { .grid { grid-template-columns:repeat(3,1fr); } }
+@media (max-width:600px) { .grid { grid-template-columns:repeat(2,1fr); } }
+textarea { width:100%; padding:10px 12px; background:#f5f5f7; border:1px solid #e0dcd5; border-radius:8px; font-size:15px; margin-bottom:10px; resize:vertical; min-height:70px; }
+textarea:focus { outline:2px solid #a68966; }
+.fixedsizes { background:#f5f5f7; border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:.95rem; }
+.prod { border:1px solid #e0dcd5; border-radius:10px; padding:10px; background:#fff; cursor:pointer; text-align:left; }
+.prod img, dialog img { width:100%; height:130px; object-fit:cover; border-radius:8px; }
+.prod .muted { font-size:.8rem; }
+.x { background:none; border:0; color:#c0392b; cursor:pointer; padding:4px; border-radius:50%; line-height:0; }
+.x svg { display:block; }
+.x:hover { background:#fbe5e2; }
+.empty { text-align:center; color:#737373; padding:26px; font-style:italic; }
+dialog { margin:auto; width:min(92vw,400px); border:0; border-radius:14px; padding:22px; }
+dialog::backdrop { background:rgba(0,0,0,.65); }
+.actions { display:flex; justify-content:flex-end; gap:10px; margin-top:14px; }
+.menu { display:none; background:none; border:0; color:#d5aea1; font-size:1.8rem; line-height:1; cursor:pointer; }
+dialog img { height:auto; max-height:60vh; object-fit:contain; background:#f5f5f7; }
+
+/* wide popups */
+dialog.wide { width:min(95vw,920px); }
+dialog.wide h2 { margin-bottom:8px; }
+dialog.wide input { margin-bottom:10px; padding:10px 12px; }
+.formgrid { display:grid; grid-template-columns:1fr 1fr; gap:0 22px; }
+.formgrid .full { grid-column:1 / -1; }
+.thumbs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+.thumbs img { width:70px; height:70px; max-height:none; object-fit:cover; border-radius:8px; border:1px solid #e0dcd5; }
+@media (max-width:700px) { .formgrid { grid-template-columns:1fr; } }
+@media (max-width:600px) {
+  nav { align-items:center; }
+  .brand { font-size:.85rem; }
+  .menu { display:block; }
+  .links { display:none; width:100%; flex-direction:column; align-items:flex-start; }
+  .links.show { display:flex; }
+}
+table { width:100%; border-collapse:collapse; margin:6px 0 4px; font-size:.9rem; }
+th, td { text-align:left; padding:8px 4px; border-bottom:1px solid #e0dcd5; }
+th { color:#a68966; }
+.day { border:1px solid #e0dcd5; border-radius:10px; padding:12px; margin-bottom:14px; }
+.total { text-align:right; font-weight:700; }
+.size { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.size input { margin:0; }
+.pager { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:18px; }
+.btn:disabled { opacity:.4; cursor:default; }
+
+/* product details popup (like the shop, without related products) */
+.dhead { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-bottom:12px; }
+dialog img.pimg { width:100%; height:auto; max-height:340px; object-fit:cover; }
+.dprice { font-size:1.4rem; color:#a68966; margin:6px 0; }
+.dstars { color:#a68966; margin-bottom:4px; }
+.szrow { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+.sz { flex:1; min-width:110px; border:1px solid #e0dcd5; border-radius:8px; padding:8px; text-align:center; }
+.sz b { display:block; font-size:.9rem; }
+.sz small { display:block; color:#a68966; font-size:.78rem; }
+.dinfo { background:#f5f5f7; border-radius:10px; padding:12px; margin:12px 0; }
+.dh3 { margin:18px 0 10px; border-left:3px solid #a68966; padding-left:10px; text-transform:uppercase; letter-spacing:2px; font-size:1rem; }
+.specgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.spec { border:1px solid #e0dcd5; border-radius:8px; padding:10px; }
+.spec small { display:block; color:#737373; text-transform:uppercase; font-size:.7rem; letter-spacing:1px; }
+.rcard { border:1px solid #e0dcd5; border-radius:10px; padding:12px; margin-bottom:10px; }
+.rcard p { margin:6px 0; }
+@media (max-width:700px) { .dhead { grid-template-columns:1fr; } .specgrid { grid-template-columns:1fr; } }
+
+/* left side bar */
+#sideBtn { background:none; border:1px solid #3c2a21; border-radius:50%; width:42px; height:42px; color:#d5aea1; font-size:1.3rem; cursor:pointer; }
+#sideBtn:hover { background:#3c2a21; }
+#side { position:fixed; top:0; left:0; bottom:0; width:260px; background:#0c0804; border-right:1px solid #3c2a21; transform:translateX(-100%); transition:transform .35s; z-index:60; padding:24px 16px; display:flex; flex-direction:column; gap:10px; }
+#side.open { transform:none; }
+#sideBack { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:55; display:none; }
+#sideBack.show { display:block; }
+#side .av { font-size:3.2rem; text-align:center; color:#d5aea1; margin-bottom:8px; }
+#side .av small { display:block; font-size:.9rem; }
+#side button { background:none; border:1px solid #3c2a21; color:#d5aea1; padding:12px; border-radius:8px; text-align:left; font-size:1rem; cursor:pointer; }
+#side button:hover { background:#3c2a21; }
+
+/* chat: full width bubbles with 10px margin */
+.chatlog { max-height:55vh; overflow:auto; margin-bottom:10px; }
+.bub { display:block; width:calc(100% - 20px); margin:10px; padding:10px 14px; border-radius:10px; background:#f3ead9; }
+.bub small { display:block; color:#737373; font-size:.8rem; }
+.bub.me { background:#2c2c2c; color:#fff; }
+.bub.me small { color:#ccc; }
+.bub.warning { background:#fbe5e2; color:#a93226; }
+.bub.warning small { color:#a93226; }
+.bub.complaint { background:#fdf0d5; }
+.mimg { display:block; max-width:100%; max-height:280px; border-radius:8px; margin:6px 0; }
+.bub audio { width:100%; margin:6px 0; }
+.composer { display:flex; gap:8px; align-items:center; margin:10px; }
+.composer input[type=text] { flex:1; margin:0; }
+.ibtn { background:#f5f5f7; border:1px solid #e0dcd5; border-radius:8px; width:44px; height:44px; font-size:1.2rem; cursor:pointer; flex:none; }
+.ibtn.rec { background:#c0392b; animation:blink 1s infinite; }
+@keyframes blink { 50% { opacity:.5; } }
+.emojibox { display:flex; flex-wrap:wrap; gap:4px; margin:0 10px 10px; padding:8px; border:1px solid #e0dcd5; border-radius:10px; }
+.emojibox button { background:none; border:0; font-size:1.5rem; cursor:pointer; }
+.cerr { color:#c0392b; margin:0 10px 8px; min-height:20px; }
+
+
+/* order tracking page (same look as the shop's Order Tracking page) */
+.trk .ocard { border:1px solid #e0dcd5; border-radius:12px; padding:22px; }
+.trk .ohead { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px; }
+.trk .ohead h3 { font-weight:500; letter-spacing:1px; }
+.trk small { display:block; color:#737373; font-size:.8rem; }
+.trk .route { display:flex; align-items:center; gap:16px; flex-wrap:wrap; background:#f5f5f7; border-radius:10px; padding:14px 18px; margin-bottom:16px; }
+.trk .route small { text-transform:uppercase; letter-spacing:1px; font-size:.7rem; }
+.trk .route b { display:block; font-weight:500; font-size:.95rem; }
+.trk .route .arr { color:#a68966; font-size:1.2rem; }
+.trk .oitems { border-top:1px solid #e0dcd5; border-bottom:1px solid #e0dcd5; padding:12px 0; margin-bottom:14px; display:flex; flex-direction:column; gap:10px; }
+.trk .oitem { display:flex; align-items:center; gap:12px; }
+.trk .oitem img { width:56px; height:56px; object-fit:cover; border-radius:6px; border:1px solid #e0dcd5; }
+.trk .ofoot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:14px; margin-bottom:8px; }
+.trk .ofoot b { display:block; font-weight:500; }
+.bar { height:8px; background:#eee; border-radius:6px; overflow:hidden; margin:8px 0 6px; }
+.bar div { height:100%; background:linear-gradient(90deg,#a68966,#d5aea1); transition:width .8s; }
+.timeline { list-style:none; margin-top:16px; }
+.timeline li { position:relative; padding:0 0 20px 34px; }
+.timeline li::before { content:''; position:absolute; left:0; top:3px; width:16px; height:16px; border-radius:50%; border:2px solid #ccc; background:#fff; }
+.timeline li::after { content:''; position:absolute; left:7px; top:22px; bottom:-2px; width:2px; background:#ddd; }
+.timeline li:last-child { padding-bottom:0; }
+.timeline li:last-child::after { display:none; }
+.timeline li.done::before { background:#a68966; border-color:#a68966; }
+.timeline li.done::after { background:#a68966; }
+.timeline li.current::before { box-shadow:0 0 0 5px rgba(166,137,102,.25); }
+.timeline li.cancelled::before { background:#c0392b; border-color:#c0392b; }
+.timeline li b { display:block; font-weight:500; color:#b5b5b5; }
+.timeline li small { color:#c4c4c4; }
+.timeline li.done b, .timeline li.cancelled b { color:#2c2c2c; }
+.timeline li.done small, .timeline li.cancelled small { color:#737373; }
+.reasonbox { background:#fbe5e2; color:#a93226; border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+.reasonbox b { display:block; }
+.cx td { background:#fdf3f1; }
+.cancel-h { margin:14px 0 4px; color:#a93226; font-weight:500; font-size:.95rem; }
+.rsum { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.clk { cursor:pointer; }
+.clk:hover td { background:#faf6ee; }
+.cx.clk:hover td { background:#fbe5e2; }
+.tabletotal { text-align:right; line-height:1.7; margin-top:8px; }
+.tabletotal .neg { color:#a93226; font-weight:500; }
+.tabletotal .net { font-weight:700; }
+.rsum strong { font-size:2rem; color:#2c2c2c; }
+.rsum .dstars { margin:0; font-size:1.1rem; }
+</style>
+</head>
+<body>
+<div id="loader"><div class="spin"></div>OWNER PANEL</div>
+
+<div id="sideBack" onclick="closeSide()"></div>
+<aside id="side">
+  <div class="av">👤<small id="sideName"></small></div>
+  <button data-sacc>👤 Account details</button>
+  <button data-smsg>💬 Message</button>
+  <button data-slogout>🚪 Logout</button>
+</aside>
+
+<nav>
+  <div class="navleft">
+    <button id="sideBtn" data-side aria-label="Profile">👤</button>
+    <div class="brand">Vikramadithyan Furniture</div>
+  </div>
+  <button class="menu" data-menu aria-label="Menu" aria-expanded="false">☰</button>
+  <div class="links">
+    <button data-page="customers">Customer Details</button>
+    <button data-page="products">Product Details</button>
+    <button data-page="cancelled">Cancelled Products</button>
+    <button data-page="sales">Sale Details</button>
+    <button class="shoplink" data-shop>Furniture Shop</button>
+  </div>
+</nav>
+<main class="card">
+  <div id="head"></div>
+  <input id="search" type="search" aria-label="Search">
+  <div id="list"></div>
+</main>
+<dialog id="box"></dialog>
+
+<script src="/shared.js"></script>
+<script>
+const SHOP_PAGE = "/furnichar_shop.html";
+/* products with no place yet are kept at this real address */
+const DEFAULT_LOC = "Lower Parel, Mumbai, Maharashtra", DEFAULT_LAT = 18.9967, DEFAULT_LNG = 72.8302;
+const TRASH_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => "₹" + Number(n).toLocaleString("en-IN");
+const day = d => d ? new Date(d).toLocaleDateString("en-IN", {day:"2-digit", month:"short", year:"numeric"}) : "Not set";
+const dates = d => d ? day(d) + " " + new Date(d).toLocaleDateString("en-GB") + " " + new Date(d).toLocaleDateString("en-GB").replace(/\//g,"-") : "";
+const noImage = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150"><rect width="200" height="150" fill="#f3ead9"/><text x="100" y="80" text-anchor="middle" fill="#a68966">No image</text></svg>');
+
+function load(key, fallback){
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch(e) { return fallback; }
+}
+function save(key, value){
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch(e) { return false; }
+}
+
+/* ===== the same products as the shop Lookbook (default details added) ===== */
+const U = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=600&q=80`;
+const CATALOG = [
+  [1,"Aero Modular Lounge Profile",485000,"photo-1555041469-a586c61ea9bc"],
+  [2,"Atelier Monolith Desk System",260000,"photo-1524758631624-e2822e304c36"],
+  [3,"Sylvan Low-Profile Bed Chassis",612000,"photo-1505693416388-ac5ce068fe85"],
+  [4,"Traverse Asymmetric Shelf Framework",195000,"photo-1595428774223-ef52624120d2"],
+  [5,"Arcade Cantilever Dining Throne",85000,"photo-1567538096630-e0c55bd6374c"],
+  [6,"Helix Radial Hardwood Table",340000,"photo-1533090161767-e6ffed986c88"],
+  [7,"Nordic Minimalist Oak Console",155000,"photo-1583847268964-b28dc8f51f92"],
+  [8,"Stratus Linear Velvet Settee",520000,"photo-1493663284031-b7e3aefcae8e"],
+  [9,"Elysian Marble Coffee Node",210000,"photo-1600585154526-990dced4db0d"],
+  [10,"Brutalist Smoked Glass Cabinet",430000,"photo-1592078615290-033ee584e267"],
+  [11,"Origami Geometric Lounge Wing",175000,"photo-1586023492125-27b2c045efd7"],
+  [12,"Zenith Floating Credenza Array",310000,"photo-1538688525198-9b88f6f53126"],
+  [13,"Verdant Bouclé Sectional Core",680000,"photo-1540518614846-7eded433c457"],
+  [14,"Linear Walnut Vanity Unit",225000,"photo-1616486338812-3dadae4b4ace"],
+  [15,"Tapered Ashwood Bistro Pod",140000,"photo-1519167758481-83f550bb49b3"],
+  [16,"Obsidian Slate Desk Sculpture",295000,"photo-1513694203232-719a280e022f"],
+  [17,"Pavilion Leather Relaxation Pad",380000,"photo-1567016432779-094069958ea5"],
+  [18,"Gilded Brass Accent Pillar",95000,"photo-1513519245088-0e12902e5a38"],
+  [19,"Solitude High-Back Workspace",245000,"photo-1585412727339-54e4bae3bbf9"],
+  [20,"Monarch Velvet Dining Anchor",110000,"photo-1503602642458-232111445657"],
+  [21,"Bespoke Travertine Media Mount",540000,"photo-1600210492486-724fe5c67fb0"],
+  [22,"Prism Multi-Tier Glass Unit",185000,"photo-1600607687939-ce8a6c25118c"],
+  [23,"Contours Ergonomic Task Stand",135000,"photo-1581428982868-e410dd047a90"],
+  [24,"Eclipse Low Symmetrical Hearth",460000,"photo-1600607687920-4e2a09cf159d"],
+  [25,"Komorebi Bamboo Divider Screen",75000,"photo-1507652313519-d4e9174996dd"],
+  [26,"Aura Spherical Luminous Sconce",65000,"photo-1517999144091-3d9dca6d1e43"],
+  [27,"Sanctuary Woven Linen Ottoman",120000,"photo-1581428982868-e410dd047a90"],
+  [28,"Timberline Primitive Stool Set",80000,"photo-1506439773649-6e0eb8cfb237"],
+  [29,"Infinity Matte Black Basin",290000,"photo-1584622650111-993a426fbf0a"],
+  [30,"Metropolitan Executive Desk Arch",720000,"photo-1497366216548-37526070297c"]
+];
+const SIZES = [
+  {k:'Standard',   m:1,    dim:[180,90,75]},
+  {k:'Large',      m:1.25, dim:[225,110,80]},
+  {k:'Extra Large',m:1.5,  dim:[270,130,85]}
+];
+const SIZE_M = {"Standard":1, "Large":1.25, "Extra Large":1.5};
+const MATS = [
+  ["Solid Teak Hardwood","Kiln-dried, botanical oil finish"],
+  ["Smoked Walnut Veneer","Hand-sanded, matte lacquer"],
+  ["Bouclé Fabric on Oak Frame","Stain-resistant premium upholstery"],
+  ["Brushed Brass & Marble","Hand-polished, tarnish resistant"]
+];
+const REVIEWS = [
+  ["Priya Nair",5,"Stunning craftsmanship","The finish is even better than the photos. The delivery team assembled it neatly."],
+  ["Rahul Mehta",4,"Worth every rupee","Very sturdy and elegant. The colour looks slightly darker in daylight, but we love it."],
+  ["Ananya Iyer",5,"Perfect for our living room","Looks luxurious and feels solid. The Large size fit our space perfectly."],
+  ["Karthik S.",4,"Great quality","The wood grain is beautiful. Packaging was excellent, with no scratches."],
+  ["Meera Joshi",5,"Highly recommended","Exactly as described. Friends keep asking where we bought it."],
+  ["Vikram Rao",5,"Premium feel","You can tell it is handmade. Customer support was very helpful too."]
+];
+
+const DEF_DESC = "This premium statement design unifies master woodworking craftsmanship with architectural stability paradigms. Engineered to deliver visual relief and tactile substance to modern open sanctuaries.";
+function defaultsFor(id){
+  const m = MATS[id % MATS.length], r = REVIEWS[id % REVIEWS.length];
+  return {material:m[0], finish:m[1], quality:"Handcrafted, 12-point quality check", warranty:"10-year structural warranty",
+    sizesAvail:"Standard, Large, Extra Large", care:"Wipe with a soft dry cloth; keep away from direct sunlight", description:DEF_DESC,
+    review:{name:r[0], rating:r[1], title:r[2], text:r[3]}};
+}
+function seedProducts(){
+  const saved = load("shopProducts", []);
+  const removed = load("shopRemovedCat", []);
+  const sample = p => (p.name === "Teak Wood Sofa" || p.name === "Dining Chair") && !p.image && !p.location;
+  const cat = saved.filter(p => p.catId), custom = saved.filter(p => !p.catId && !sample(p));
+  CATALOG.forEach(([id,name,price,photo]) => {
+    if (!cat.some(p => p.catId === id) && !removed.includes(id))
+      cat.push({catId:id, name, price, cost:Math.round(price * .8), qty:6, image:U(photo), location:DEFAULT_LOC, lat:DEFAULT_LAT, lng:DEFAULT_LNG, sizes:SIZES.map(s => s.k), addedAt:"2026-12-16"});
+  });
+  cat.forEach(p => { const d = defaultsFor(p.catId); Object.keys(d).forEach(k => { if (p[k] == null) p[k] = d[k]; }); });
+  cat.forEach(p => { if (!p.location || p.location === "Mumbai Flagship Lounge"){ p.location = DEFAULT_LOC; p.lat = DEFAULT_LAT; p.lng = DEFAULT_LNG; } });
+  let uidNo = Math.max(1000, ...custom.map(p => p.uid || 0)); custom.forEach(p => { if (!p.uid) p.uid = ++uidNo; });
+  custom.forEach(p => { if (p.sizesAvail == null) p.sizesAvail = (p.sizes || []).join(", ") || "Standard, Large, Extra Large"; });
+  cat.sort((a,b) => a.catId - b.catId);
+  const all = [...cat, ...custom];
+  save("shopProducts", all);
+  return all;
+}
+
+let customers = load("shopCustomers", []);
+let orders = load("shopOrders", []);
+let products = seedProducts();
+let owner = load("shopOwner", {name:"Owner", phone:"9999999999"});
+let page = "customers", current = null, pageNo = 1;
+const PER_PAGE = 10;   // 5 columns x 2 rows
+const MIN_REVIEW_PHOTOS = 2, MAX_REVIEW_PHOTOS = 6;
+
+const ymd = t => new Date(t).toLocaleDateString("en-CA");
+/* a product line is cancelled when the whole order is cancelled OR that one product was cancelled */
+const itCancelled = (o, it) => o.status === "Cancelled" || !!it.cancelled;
+const itReason = (o, it) => it.reason || o.reason || "";
+const itCancelAt = (o, it) => it.cancelledAt || o.cancelledAt || o.cancelledDate || null;
+const itCancelBy = (o, it) => it.cancelledBy || o.cancelledBy || "";
+const orderCancelled = o => o.status === "Cancelled" || (o.items.length > 0 && o.items.every(it => it.cancelled));
+const liveItems = o => o.items.filter(it => !itCancelled(o, it));
+const byText = b => b === "owner" ? "Cancelled by owner" : b === "customer" ? "Cancelled by customer" : "Cancelled";
+
+const pidOf = p => p.catId || p.uid;     // the id the shop uses for this product
+const nextUid = () => Math.max(1000, ...products.map(p => p.uid || 0)) + 1;
+const findProd = it => (it.pid && products.find(p => pidOf(p) === it.pid)) || products.find(p => p.name === it.name);
+const sold = p => orders.flatMap(o => liveItems(o))
+  .filter(i => i.pid ? i.pid === pidOf(p) : i.name === p.name).reduce((t,i) => t + Number(i.qty), 0);
+
+/* status shown live from the times (the shop page may be closed) */
+const STATUS_LABEL = {placed:"Order placed", way:"On the way", delivered:"Delivered", cancelled:"Cancelled"};
+function norm(o){
+  const t = d => d ? Date.parse(String(d).slice(0,10) + "T00:00:00") : NaN;
+  const placedAt = o.placedAt || t(o.date) || Date.now();
+  const deliveryAt = o.deliveryAt || t(o.deliveryDate) || placedAt + 5 * 864e5;
+  return {placedAt, deliveryAt: Math.max(deliveryAt, placedAt + 60000), cancelledAt: o.cancelledAt || t(o.cancelledDate) || null, cancelled: orderCancelled(o)};
+}
+const statusOf = o => { const k = SH.stage(norm(o)).key; return {key:k, label:STATUS_LABEL[k], cls:k === "delivered" ? "Delivered" : k === "cancelled" ? "Cancelled" : ""}; };
+const fmtDT = t => new Date(t).toLocaleString("en-IN", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
+const timeLeft = ms => { ms = Math.max(0, ms); const d = Math.floor(ms/864e5), h = Math.floor(ms%864e5/36e5), m = Math.floor(ms%36e5/6e4);
+  return d > 0 ? `${d}d ${h}h left` : h > 0 ? `${h}h ${m}m left` : `${m}m ${Math.floor(ms%6e4/1e3)}s left`; };
+let trackIdx = -1, trackOid = null, trackFrom = "orders", trackCust = null, trackSig = "";
+const curTrack = () => orders.find(x => x.id === trackOid) || orders[trackIdx];
+const imageOf = it => it.image || findProd(it)?.image || noImage;
+const costOf = it => { if (it.cost != null) return it.cost; const p = findProd(it); return p && p.cost != null ? Math.round(p.cost * (SIZE_M[it.size] || 1)) : undefined; };
+const itemName = it => esc(it.name) + (it.size ? ` (${esc(it.size)})` : "");
+const match = text => text.toLowerCase().includes($("search").value.trim().toLowerCase());
+
+/* shrink a photo so it fits in browser storage */
+async function shrink(file, max, quality){
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas");
+  cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", quality);
+}
+
+/* ===== chat helpers: emoji, voice, photo, video ===== */
+const EMOJIS = ["😀","😂","😊","😍","😘","😎","🤔","😢","😡","😅","👍","👎","🙏","👏","🤝","🎉","❤️","🔥","✨","💯","🪑","🛋️","🚚","📦","✅","❌","⭐","💬","📞","🎁"];
+const fileToData = f => new Promise((res,rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+async function mediaFromFile(file){
+  if (file.type.startsWith("image/")) return {kind:"image", src: await shrink(file, 800, .75)};
+  if (file.type.startsWith("video/")){
+    if (file.size > 2 * 1024 * 1024) throw new Error("Video clips must be under 2 MB.");
+    return {kind:"video", src: await fileToData(file)};
+  }
+  throw new Error("Choose a photo or a video clip.");
+}
+let REC = null;
+async function micToggle(btn, errId, onDone){
+  const err = $(errId);
+  if (REC){ REC.stop(); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ err.textContent = "Microphone not available. Open the page from localhost or https and allow the microphone."; return; }
+  const chunks = [], rec = new MediaRecorder(stream), mime = rec.mimeType || "audio/webm";
+  REC = rec;
+  rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); REC = null; btn.classList.remove("rec");
+    const blob = new Blob(chunks, {type:mime});
+    if (blob.size > 1.5 * 1024 * 1024){ err.textContent = "Voice message is too long."; return; }
+    onDone({kind:"audio", src: await fileToData(blob)});
+  };
+  err.textContent = ""; rec.start(); btn.classList.add("rec");
+  setTimeout(() => { if (REC === rec) rec.stop(); }, 60000);
+}
+function bubble(m, who, otherName){
+  const mine = m.from === who;
+  const label = mine ? "You" : (who === "owner" ? esc(otherName) : "Owner");
+  let body = "";
+  if (m.media){
+    if (m.media.kind === "image") body += `<img class="mimg" src="${m.media.src}" alt="">`;
+    else if (m.media.kind === "video") body += `<video class="mimg" controls src="${m.media.src}"></video>`;
+    else if (m.media.kind === "audio") body += `<audio controls src="${m.media.src}"></audio>`;
+  }
+  if (m.text) body += `<div>${esc(m.text)}</div>`;
+  return `<div class="bub ${mine ? "me" : ""} ${m.type === "warning" || m.type === "cancel" ? "warning" : ""} ${m.type === "complaint" ? "complaint" : ""}">
+    <small>${label}${m.type === "complaint" ? " · Complaint" : m.type === "warning" ? " · Warning" : m.type === "cancel" ? " · Order cancelled" : ""} · ${new Date(m.at).toLocaleString("en-IN")}</small>${body}</div>`;
+}
+
+function open(name, customer){
+  page = name; current = customer || null; $("search").value = ""; pageNo = 1;
+  document.querySelectorAll(".links button").forEach(b => b.classList.toggle("active", b.dataset.page === (name === "orders" ? "customers" : name === "chat" ? "messages" : name === "track" ? (trackFrom === "cancelled" ? "cancelled" : "customers") : name)));
+  const titles = {customers:"Customer Details", products:"Product Details", cancelled:"Cancelled Products", sales:"Sale Details", messages:"Messages", track:"Order Tracking"};
+  const hints = {customers:"Search name, phone or register date", orders:"Search order ID, product, status or date", products:"Search product name, material, size, location or price", cancelled:"Search product, customer, phone, reason or date", sales:"Search product or date", messages:"Search customer name or phone"};
+  $("head").innerHTML = name === "orders"
+    ? `<button class="btn light" data-back>Back to customers</button><h2 style="margin-top:14px">${esc(current.name)}'s orders</h2>`
+    : name === "track"
+    ? `<button class="btn light" data-tback>${trackFrom === "cancelled" ? "Back to cancelled products" : "Back to orders"}</button><h2 style="margin-top:14px">Order Tracking</h2>`
+    : name === "chat"
+    ? `<button class="btn light" data-mback>Back to messages</button><h2 style="margin-top:14px">${esc(current.name)} (+91 ${esc(current.phone)})</h2>`
+    : `<h2>${titles[name]}</h2>` + (name === "products" ? '<button class="btn" data-add style="margin-bottom:14px">Add Product</button>' : "");
+  $("search").style.display = (name === "chat" || name === "track") ? "none" : "";
+  $("search").placeholder = hints[name] || "";
+  render();
+}
+
+function fillOwnerChat(){
+  const log = $("chatLog"); if (!log || page !== "chat") return;
+  const c = load("shopChats", {})[current.acct], msgs = c ? c.msgs : [];
+  log.innerHTML = msgs.map(m => bubble(m, "owner", current.name)).join("") || '<p class="empty">No messages yet.</p>';
+  log.scrollTop = 1e9;
+}
+function ownerSend(text, media){
+  if (!text && !media) return;
+  const chats = load("shopChats", {}), c = chats[current.acct]; if (!c) return;
+  c.msgs.push({from:"owner", type:$("asWarn").checked ? "warning" : "chat", text, media, at:Date.now()});
+  if (!save("shopChats", chats)){ $("chatErr").textContent = "Storage is full. Try a smaller photo or video."; return; }
+  $("chatErr").textContent = ""; $("chatText").value = ""; fillOwnerChat();
+}
+
+function render(){
+  let html = "";
+  if (page === "messages"){
+    const chats = load("shopChats", {});
+    html = Object.entries(chats).map(([ac,c]) => match(`${c.name} ${c.phone}`) ? `
+      <div class="row"><div class="info"><b>${esc(c.name)}</b><br>+91 ${esc(c.phone)}</div>
+      <button class="btn" data-chat="${esc(ac)}">Open chat</button></div>` : "").join("");
+  } else if (page === "chat"){
+    html = `<div id="chatLog" class="chatlog"></div>
+      <div id="emojiBox" class="emojibox" style="display:none">${EMOJIS.map(e => `<button type="button" data-emo="${e}">${e}</button>`).join("")}</div>
+      <div class="composer">
+        <button class="ibtn" data-emoji title="Emoji">😊</button>
+        <button class="ibtn" data-mic title="Voice message">🎤</button>
+        <button class="ibtn" data-attach title="Photo or video clip">📎</button>
+        <input type="text" id="chatText" placeholder="Type your reply">
+        <button class="btn" data-send>Send</button>
+      </div>
+      <input type="file" id="chatFile" accept="image/*,video/*" hidden>
+      <label style="margin:0 10px"><input type="checkbox" id="asWarn" style="width:auto;margin:0 6px 0 0">Send as warning</label>
+      <div class="cerr" id="chatErr"></div>`;
+  } else if (page === "customers"){
+    html = customers.map((c,i) => match(`${c.name} ${c.phone} +91 ${c.phone} ${dates(c.registeredAt)}`) ? `
+      <div class="row"><div class="info"><b>${esc(c.name)}</b><br>+91 ${esc(c.phone)}<br><span class="muted">Registered: ${day(c.registeredAt)}</span></div>
+      <button class="btn" data-customer="${i}">Order Details</button><button class="btn red" data-askc="${i}">Cancel</button></div>` : "").join("");
+  } else if (page === "orders"){
+    html = orders.filter(o => o.acct === current.acct).flatMap(o => o.items.map(it => {
+      if (!match(`${o.id} ${it.name} ${itCancelled(o, it) ? "cancelled" : o.status} ${dates(o.date)} ${dates(o.deliveryDate)}`)) return "";
+      const ic = itCancelled(o, it), st = ic ? {cls:"Cancelled", label:"Cancelled"} : statusOf(o);
+      return `
+      <div class="row"><img src="${esc(imageOf(it))}" alt="${esc(it.name)}">
+      <div class="info"><b>${itemName(it)}</b> (${esc(o.id)})<br>Qty ${Number(it.qty)}, total ${money(it.qty * it.price)}<br>
+      <span class="muted">Ordered: ${day(o.date)}<br>Delivery: ${ic ? "Cancelled" : (o.deliveryAt ? fmtDT(o.deliveryAt) : day(o.deliveryDate))}${o.km ? " · " + SH.fmtKm(o.km) : ""}</span></div>
+      <span class="tag ${st.cls}">${st.label}</span><button class="btn" data-track="${orders.indexOf(o)}">Track</button></div>`;
+    })).join("");
+  } else if (page === "products"){
+    const found = products.map((p,i) => match(`${p.name} ${p.material || ""} ${p.location || ""} ${(p.sizes || []).join(" ")} ${p.price}`) ? (() => {
+      const s = sold(p), left = Math.max(0, p.qty - s);
+      return `<button class="prod" data-product="${i}"><img src="${esc(p.image || noImage)}" alt=""><b>${esc(p.name)}</b><br>${money(p.price)}<br>
+        <span class="muted">Qty ${Number(p.qty)} · Sold ${s} · Left ${left}</span>${left <= 0 ? '<br><span class="tag Cancelled">Not Available</span>' : ""}</button>`; })() : "").filter(Boolean);
+    const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
+    pageNo = Math.min(pageNo, pages);
+    const cards = found.slice((pageNo - 1) * PER_PAGE, pageNo * PER_PAGE).join("");
+    const nav = pages > 1 ? `<div class="pager"><button class="btn light" data-go="${pageNo - 1}" ${pageNo === 1 ? "disabled" : ""}>Previous</button>
+      ${Array.from({length:pages}, (_,n) => `<button class="btn ${n + 1 === pageNo ? "" : "light"}" data-go="${n + 1}">${n + 1}</button>`).join("")}
+      <button class="btn light" data-go="${pageNo + 1}" ${pageNo === pages ? "disabled" : ""}>Next</button></div>` : "";
+    html = cards && `<div class="grid">${cards}</div>${nav}`;
+  } else if (page === "track"){
+    html = trackView();
+  } else if (page === "sales"){
+    html = salesPage();
+  } else {
+    html = orders.flatMap((o, i) => o.items.map((it, n) => {
+      if (!itCancelled(o, it) || it.hiddenCancel || o.hidden) return "";
+      const who = o.customer || customers.find(c => c.acct === o.acct)?.name || o.phone;
+      const when = itCancelAt(o, it);
+      if (!match(`${who} ${o.phone} ${itReason(o, it)} ${it.name} ${dates(when)}`)) return "";
+      return `<div class="row"><img src="${esc(imageOf(it))}" alt="">
+        <div class="info"><b>${itemName(it)} × ${Number(it.qty)}</b> <span class="tag Cancelled">${byText(itCancelBy(o, it))}</span><br>Order: ${esc(o.id)}<br>Customer: ${esc(who)}<br>Phone: +91 ${esc(o.phone)}<br>
+        Reason: ${esc(itReason(o, it) || "Not given")}<br><span class="muted">Cancelled on: ${day(when)}</span></div>
+        <button class="btn" data-track="${i}">Track</button><button class="x" data-dismiss="${i}:${n}" title="Delete" aria-label="Delete">${TRASH_ICON}</button></div>`;
+    })).join("");
+  }
+  $("list").innerHTML = html || '<p class="empty">No details found</p>';
+  if (page === "chat") fillOwnerChat();
+}
+
+function salesPage(){
+  const today = ymd(Date.now()), days = {}, canc = {};
+  orders.forEach((o, oi) => {
+    const key = ymd(o.date);
+    const who = o.customer || customers.find(c => c.acct === o.acct)?.name || o.phone;
+    o.items.forEach((it, n) => {
+      if (it.hiddenSale) return;
+      const cost = costOf(it), size = it.size || "";
+      if (itCancelled(o, it)){
+        /* cancelled product: its own line, taken off the total and the profit */
+        (canc[key] ||= []).push({oi, n, day:key, id:o.id, who, pid:it.pid, name:it.name, size, qty:Number(it.qty), price:Number(it.price), cost,
+          reason:itReason(o, it), on:itCancelAt(o, it), by:itCancelBy(o, it)});
+      } else {
+        days[key] = days[key] || {};
+        const row = days[key][it.name + "|" + size + "|" + it.price + "|" + cost] ||= {day:key, name:it.name, size, pid:it.pid, price:Number(it.price), cost, qty:0};
+        row.qty += Number(it.qty);
+      }
+    });
+  });
+  const sum = arr => ({
+    units: arr.reduce((t, r) => t + r.qty, 0),
+    amt: arr.reduce((t, r) => t + r.qty * r.price, 0),
+    profit: arr.filter(r => r.cost != null).reduce((t, r) => t + r.qty * (r.price - r.cost), 0),
+    unknown: arr.some(r => r.cost == null)
+  });
+  const saleKey = r => esc(JSON.stringify([r.pid ?? null, r.name, r.day]));
+  const block = (title, rows, withStock, cRows = []) => {
+    const A = sum(rows), C = sum(cRows);
+    if (!rows.length && !cRows.length) return `<div class="day"><b>${title}</b><p class="muted">No items sold.</p></div>`;
+    const sellRows = rows.map(r => { const p = findProd(r);
+      return `<tr class="clk" data-sale="${saleKey(r)}" title="Click to see who ordered this"><td>${esc(r.name)}${r.size ? ` (${esc(r.size)})` : ""}</td><td>${r.qty}</td><td>${r.cost != null ? money(r.cost) : "-"}</td><td>${money(r.price)}</td><td>${money(r.qty * r.price)}</td><td>${r.cost != null ? money(r.qty * (r.price - r.cost)) : "-"}</td>${withStock ? `<td>${p ? Math.max(0, p.qty - sold(p)) : "-"}</td>` : ""}<td><button class="x" data-askh="${esc(JSON.stringify([r.day, r.name, r.price, r.size]))}" title="Delete" aria-label="Delete">${TRASH_ICON}</button></td></tr>`; }).join("");
+    const cancelRows = cRows.map(r =>
+      `<tr class="cx clk" data-sale="${saleKey(r)}" title="Click to see who ordered this"><td>${esc(r.name)}${r.size ? ` (${esc(r.size)})` : ""} <span class="tag Cancelled">Cancelled</span><br><span class="muted">#${esc(r.id)} · ${esc(r.who)} · Reason: ${esc(r.reason || "Not given")}</span></td><td>-${r.qty}</td><td>${r.cost != null ? money(r.cost) : "-"}</td><td>${money(r.price)}</td><td>-${money(r.qty * r.price)}</td><td>${r.cost != null ? "-" + money(r.qty * (r.price - r.cost)) : "-"}</td>${withStock ? "<td>-</td>" : ""}<td><button class="x" data-askhc="${r.oi}:${r.n}" title="Delete" aria-label="Delete">${TRASH_ICON}</button></td></tr>`).join("");
+    const note = (A.unknown || C.unknown) ? ' <span class="muted">(rows without a real price not counted)</span>' : "";
+    const foot = cRows.length
+      ? `<p class="tabletotal">Total ordered: ${A.units + C.units} units, ${money(A.amt + C.amt)}<br>
+         <span class="neg">Cancelled (subtracted): -${C.units} units, -${money(C.amt)}</span><br>
+         <span class="net">${A.units} sold, total ${money(A.amt)}</span><br>
+         Profit ${money(A.profit + C.profit)} - ${money(C.profit)} (cancelled) = <b>${money(A.profit)}</b>${note}</p>`
+      : `<p class="total">${A.units} sold, total ${money(A.amt)}<br>Profit ${money(A.profit)}${note}</p>`;
+    return `<div class="day"><b>${title}</b><div style="overflow-x:auto"><table><tr><th>Product</th><th>Sold</th><th>Real price</th><th>Set price</th><th>Amount</th><th>Profit</th>${withStock ? "<th>Left</th>" : ""}<th></th></tr>
+      ${sellRows}${cancelRows}</table></div>${foot}</div>`;
+  };
+  const todayRows = Object.values(days[today] || {}), todayC = canc[today] || [];
+  const keys = [...new Set([...Object.keys(days), ...Object.keys(canc)])].sort().reverse();
+  const history = keys.map(key => {
+    const rows = Object.values(days[key] || {}).filter(r => match(`${r.name} ${dates(key)}`));
+    const cRows = (canc[key] || []).filter(r => match(`${r.name} ${r.who} ${r.id} cancelled ${dates(key)}`));
+    return rows.length || cRows.length ? block(day(key), rows, false, cRows) : "";
+  }).join("");
+  return (todayRows.length || todayC.length ? block("Sold today, " + day(today), todayRows, true, todayC) : '<div class="day"><b>Sold today</b><p class="muted">No sales today.</p></div>')
+    + '<h2 style="margin-top:20px">Daily sales</h2>' + (history || '<p class="empty">No details found</p>');
+}
+
+/* click a product in Sale Details -> product details + every customer who ordered it */
+function saleDetails(pid, name, key){
+  const same = it => pid != null ? it.pid === pid : it.name === name;
+  const p = findProd({pid, name});
+  const list = orders.flatMap(o => o.items.filter(same).map(it => ({o, it}))).sort((a, b) => norm(b.o).placedAt - norm(a.o).placedAt);
+  const card = ({o, it}) => {
+    const ic = itCancelled(o, it), n = norm(o), st = ic ? {cls:"Cancelled", label:"Cancelled"} : statusOf(o);
+    const who = o.customer || customers.find(c => c.acct === o.acct)?.name || o.phone;
+    return `<div class="rcard"><b>${esc(who)}</b> <span class="tag ${st.cls}">${st.label}</span>
+      <p style="margin:4px 0">Order #${esc(o.id)} · ordered ${fmtDT(n.placedAt)}${o.method ? " · " + esc(o.method) : ""}<br>
+      ${itemName(it)} × ${Number(it.qty)} = <b>${money(it.qty * it.price)}</b><br>
+      Account phone: +91 ${esc((o.acct || "").split("|")[1] || o.phone)}<br>
+      Delivery to: ${esc(o.name || who)}, ${esc(o.address || "Not recorded")}<br>
+      Delivery phone: +91 ${esc(o.phone)}<br>
+      ${ic ? `<span style="color:#a93226">${byText(itCancelBy(o, it))} on ${itCancelAt(o, it) ? day(itCancelAt(o, it)) : "-"} · Reason: ${esc(itReason(o, it) || "Not given")}</span>` : `Delivery by ${fmtDT(n.deliveryAt)}`}</p></div>`;
+  };
+  const onDay = list.filter(x => ymd(x.o.date) === key), other = list.filter(x => ymd(x.o.date) !== key);
+  const active = list.filter(x => !itCancelled(x.o, x.it)).reduce((t, x) => t + Number(x.it.qty), 0);
+  const img = p ? p.image : (list[0] && imageOf(list[0].it));
+  dialog(`<div style="display:flex;gap:16px;align-items:center;margin-bottom:10px"><img src="${esc(img || noImage)}" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:10px;flex:none">
+      <div><h2 style="margin-bottom:4px">${esc(name)}</h2>
+      <p class="muted">${p ? `Set price ${money(p.price)} · Real price ${p.cost != null ? money(p.cost) : "Not given"} · In stock ${Math.max(0, p.qty - sold(p))}<br>Location: ${esc(p.location || "Not given")}` : "This product is no longer in your product list."}<br>
+      Ordered by ${new Set(list.map(x => x.o.acct || x.o.phone)).size} customer(s) · ${active} unit(s) sold</p></div></div>
+    <h3 class="dh3">Ordered on ${day(key)} (${onDay.length})</h3>${onDay.map(card).join("") || '<p class="muted">No orders on this day.</p>'}
+    ${other.length ? `<h3 class="dh3">Other orders of this product (${other.length})</h3>${other.map(card).join("")}` : ""}
+    <div class="actions"><button class="btn light" data-close>Close</button></div>`, true);
+}
+
+function dialog(html, wide){
+  $("box").className = wide ? "wide" : "";
+  $("box").innerHTML = html;
+  if (!$("box").open) $("box").showModal();
+}
+
+function productForm(i){
+  const edit = i != null, p = edit ? products[i] : {}, rv = p.review || {};
+  const v = x => esc(x ?? "");
+  dialog(`<form id="prodForm"><h2>${edit ? "Edit Product" : "Add Product"}</h2>
+    <div class="formgrid">
+      <div>Image${edit ? " (leave empty to keep the old one)" : ""}<input name="image" type="file" accept="image/*" ${edit ? "" : "required"}></div>
+      <div>Product name<input name="title" value="${v(p.name)}" required></div>
+      <div>Material<input name="material" value="${v(p.material)}" placeholder="e.g. Solid Teak Hardwood" required></div>
+      <div>Finish<input name="finish" value="${v(p.finish)}" placeholder="e.g. Kiln-dried, botanical oil finish" required></div>
+      <div>Quality<input name="quality" value="${v(p.quality)}" placeholder="e.g. Handcrafted, 12-point quality check" required></div>
+      <div>Warranty<input name="warranty" value="${v(p.warranty)}" placeholder="e.g. 10-year structural warranty" required></div>
+      <div>Sizes available<input name="sizesAvail" value="${v(p.sizesAvail || "Standard, Large, Extra Large")}" required></div>
+      <div>Care<input name="care" value="${v(p.care)}" placeholder="e.g. Wipe with a soft dry cloth" required></div>
+      <div>Location (real place on the map)<input name="place" value="${v(p.location)}" placeholder="e.g. Gandhipuram, Coimbatore, Tamil Nadu" required></div>
+      <div>Quantity<input name="qty" type="number" min="1" step="1" value="${v(p.qty)}" required></div>
+      <div>Real price (₹)<input name="cost" type="number" min="1" value="${v(p.cost)}" required></div>
+      <div>Set price (₹)<input name="price" type="number" min="1" value="${v(p.price)}" required></div>
+      <div class="full"><div class="fixedsizes"><b>Sizes:</b> Standard · Large (1.25 × set price) · Extra Large (1.5 × set price)</div></div>
+      <div class="full">Description<textarea name="description" required>${v(p.description)}</textarea></div>
+      <div>Review header<input name="rvTitle" value="${v(rv.title)}" placeholder="e.g. Stunning craftsmanship" required></div>
+      <div>Reviewer name<input name="rvName" value="${v(rv.name)}" required></div>
+      <div class="full">Review paragraph<textarea name="rvText" required>${v(rv.text)}</textarea></div>
+      <div>Review (out of 5)<input name="rvRating" type="number" min="1" max="5" step="1" value="${v(rv.rating)}" required></div>
+      <div>Review photos (${MIN_REVIEW_PHOTOS} to ${MAX_REVIEW_PHOTOS})${edit ? " - leave empty to keep" : ""}
+        <input name="reviews" type="file" accept="image/*" multiple>
+        <span class="muted" id="reviewCount">Hold Ctrl (or Shift) to pick several photos at once.</span>
+        <div class="thumbs" id="reviewPrev">${edit ? (p.reviewPhotos || []).map(src => `<img src="${esc(src)}" alt="">`).join("") : ""}</div></div>
+    </div>
+    <p id="formErr" style="color:#c0392b"></p>
+    <div class="actions"><button type="button" class="btn light" data-close>Close</button><button class="btn">${edit ? "Save" : "Add"}</button></div></form>`, true);
+
+  $("prodForm").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target.elements, err = $("formErr");
+    const clean = n => n.trim().replace(/\s+/g, " ").toLowerCase();
+    const name = f.title.value.trim();
+    err.textContent = "";
+    if (!clean(name)) { err.textContent = "Enter a product name."; return; }
+    if (products.some((q,k) => k !== i && clean(q.name) === clean(name))) { err.textContent = "A product with this name already exists. Use a different name."; return; }
+    if (+f.price.value < +f.cost.value) { err.textContent = "Set price must be equal to or higher than the real price."; return; }
+    if (!clean(f.place.value)) { err.textContent = "Enter a location."; return; }
+    const place = f.place.value.trim();
+    const rating = +f.rvRating.value;
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) { err.textContent = "Review must be a whole number from 1 to 5."; return; }
+    const rf = [...f.reviews.files];
+    if (!edit || rf.length){
+      if (rf.length < MIN_REVIEW_PHOTOS) { err.textContent = "Please add at least " + MIN_REVIEW_PHOTOS + " review photos."; return; }
+      if (rf.length > MAX_REVIEW_PHOTOS) { err.textContent = "You can add up to " + MAX_REVIEW_PHOTOS + " review photos."; return; }
+    }
+    /* the location must be a real place: it is the start point of the delivery distance */
+    let geo = null;
+    if (!(edit && p.location === place && p.lat != null)){
+      err.textContent = "Checking the location on the map...";
+      geo = await SH.geocode(place);
+      if (!geo.ok && geo.reason === "notfound"){ err.textContent = "This location was not found on the map. Enter a real place, e.g. Gandhipuram, Coimbatore, Tamil Nadu."; return; }
+      err.textContent = "";
+    }
+    const coords = geo ? (geo.ok ? {lat:geo.lat, lng:geo.lng} : {lat:undefined, lng:undefined}) : {lat:p.lat, lng:p.lng};
+    try {
+      const image = f.image.files[0] ? await shrink(f.image.files[0], 800, .8) : p.image;
+      const reviewPhotos = rf.length ? await Promise.all(rf.map(file => shrink(file, 600, .7))) : (p.reviewPhotos || []);
+      const item = {...p, name, material:f.material.value.trim(), finish:f.finish.value.trim(), quality:f.quality.value.trim(), warranty:f.warranty.value.trim(),
+        sizesAvail:f.sizesAvail.value.trim(), care:f.care.value.trim(), description:f.description.value.trim(), location:place, ...coords, uid:p.uid || (p.catId ? undefined : nextUid()),
+        price:+f.price.value, cost:+f.cost.value, qty:+f.qty.value, sizes:SIZES.map(z => z.k), image, reviewPhotos,
+        review:{title:f.rvTitle.value.trim(), text:f.rvText.value.trim(), name:f.rvName.value.trim(), rating}, addedAt:p.addedAt || new Date().toISOString()};
+      const list = edit ? products.map((q,k) => k === i ? item : q) : [...products, item];
+      if (!save("shopProducts", list)) { err.textContent = "Could not save. Storage is full or blocked. Try fewer or smaller photos."; return; }
+      products = list; $("box").close(); render();
+    } catch(ex) { err.textContent = "One of the images could not be read. Try JPG or PNG photos."; }
+  };
+}
+
+/* product details: like the shop product page (no related products) + stock details + Edit */
+function details(i){
+  const p = products[i], id = p.catId || 0;
+  const s = sold(p), left = Math.max(0, p.qty - s);
+  const star = n => "★".repeat(n) + "☆".repeat(5 - n);
+  const rv = p.review;
+  const real = load("vividReviews", []).filter(r => r.pid === pidOf(p)).sort((a,b) => b.at - a.at);
+  const cnt = SH.BASE_REVIEWS + real.length, avg = SH.ratingFor(cnt);   // 30 reviews to start, +1 for each customer review
+  const sizes = SIZES.map(z => `<div class="sz"><b>${z.k}</b><small>${money(Math.round(p.price * z.m))}</small><small>W ${z.dim[0]} × D ${z.dim[1]} × H ${z.dim[2]} cm</small></div>`).join("");
+  const sizesAvail = p.sizesAvail || (p.sizes || []).join(", ");
+  const specs = [["Material", p.material], ["Finish", p.finish], ["Quality", p.quality], ["Warranty", p.warranty], ["Sizes available", sizesAvail], ["Care", p.care]]
+    .map(([a,b]) => `<div class="spec"><small>${a}</small>${esc(b || "Not given")}</div>`).join("");
+  const photos = (p.reviewPhotos || []).length ? p.reviewPhotos
+    : (p.catId ? [1,2].map(n => U(CATALOG[(id + n) % CATALOG.length][3])) : []);
+  const mainReview = rv ? `<div class="rcard"><span class="dstars">${star(rv.rating)}</span> <b>${esc(rv.title)}</b> <span class="muted">${rv.rating} out of 5</span>
+      <p>${esc(rv.text)}</p><span class="muted">${esc(rv.name)} · Verified buyer</span>
+      ${photos.length ? `<div class="thumbs" style="margin-top:8px">${photos.map(src => `<img src="${esc(src)}" alt="">`).join("")}</div>` : ""}</div>` : '<p class="muted">No review added.</p>';
+  const buyers = real.length ? `<h3 class="dh3">Buyer reviews (${real.length})</h3>` + real.map(r => `<div class="rcard"><span class="dstars">${star(r.rating)}</span> <b>${esc(r.title)}</b>
+      <p>${esc(r.text)}</p><span class="muted">${esc(r.name)} · Verified buyer</span>
+      <div class="thumbs" style="margin-top:8px">${r.photos.map(src => `<img src="${esc(src)}" alt="">`).join("")}</div></div>`).join("") : "";
+  dialog(`<div class="dhead"><img class="pimg" src="${esc(p.image || noImage)}" alt="">
+      <div><h2>${esc(p.name)}</h2>
+        <div class="dstars">${SH.starStr(avg)} <span class="muted">${SH.fmtRating(avg)} out of 5 · ${cnt} reviews</span></div>
+        <div class="dprice">${money(p.price)}</div>
+        ${left <= 0 ? '<p><span class="tag Cancelled">Not Available</span></p>' : ""}
+        ${p.description ? `<p class="muted" style="margin-bottom:10px">${esc(p.description)}</p>` : ""}
+        <div class="muted">Sizes</div><div class="szrow">${sizes}</div></div></div>
+    <p class="dinfo">Material: ${esc(p.material || "Not given")}<br>Size: ${esc(sizesAvail || "Not given")}<br>Location: ${esc(p.location || "Not given")}<br>Stored on: ${day(p.addedAt)}<br>Real price: ${p.cost != null ? money(p.cost) : "Not given"}<br>Set price: ${money(p.price)}<br>Sold: ${s}<br>In stock: ${left}</p>
+    <h3 class="dh3">Material &amp; Quality</h3><div class="specgrid">${specs}</div>
+    <h3 class="dh3">Review</h3><div class="rsum"><strong>${SH.fmtRating(avg)}</strong><div><div class="dstars">${SH.starStr(avg)}</div><span class="muted">Based on ${cnt} verified reviews</span></div></div>${mainReview}${buyers}
+    <div class="actions"><button class="btn light" data-close>Close</button><button class="btn" data-edit="${i}">Edit</button><button class="btn red" data-ask="${i}">Cancel Product</button></div>`, true);
+}
+
+/* ===== order tracking page: same details as the shop's Order Tracking page, plus the way, distance and dates ===== */
+function openTrack(i){ trackFrom = page === "cancelled" ? "cancelled" : "orders"; trackCust = current; trackIdx = i; trackOid = orders[i] ? orders[i].id : null; open("track", trackCust); }
+function trackBack(){ trackFrom === "cancelled" ? open("cancelled") : open("orders", trackCust); }
+function trackView(){
+  const o = curTrack();
+  if (!o) return '<p class="empty">Order not found.</p>';
+  const n = norm(o), cancelled = n.cancelled, times = SH.stepTimes(n);
+  const live = SH.stage(n), k = live.key;
+  const reached = cancelled ? SH.stage({...n, cancelled:false}, n.cancelledAt || Date.now()).stage : live.stage;
+  trackSig = k + ":" + live.stage + ":" + o.items.map(it => it.cancelled ? 1 : 0).join("");
+  const from = o.fromText || "Not recorded", to = (o.name ? o.name + ", " : "") + (o.address || "Not recorded");
+  const who = o.customer || customers.find(c => c.acct === o.acct)?.name || o.phone;
+  const STEPS = [["Order Placed", "Order confirmed at " + from], ["Dispatched", "Packed and dispatched from " + from],
+    ["In Transit", "On the road to the customer's city through our regional hub"], ["Out For Delivery", "Arriving at " + (o.address || "the delivery address")],
+    ["Delivered", "Delivered to " + to]];
+  const stepRows = STEPS.map((st, i) => {
+    const skipped = cancelled && i > reached;
+    return `<li class="${i <= reached ? "done" : ""} ${!cancelled && i === reached ? "current" : ""}"><b>${esc(st[0])}</b><small>${esc(st[1])}</small>
+      <small>${fmtDT(times[i])}${skipped ? " (not reached, order cancelled)" : i > reached ? " (expected)" : ""}</small></li>`;
+  });
+  const cancelBy = o.cancelledBy || (o.items.find(it => it.cancelledBy) || {}).cancelledBy || "";
+  if (cancelled) stepRows.push(`<li class="cancelled current"><b>Cancelled</b><small>${byText(cancelBy)} · Reason: ${esc(o.reason || "Not given")}</small><small>${o.cancelledAt ? fmtDT(o.cancelledAt) : day(o.cancelledDate)}</small></li>`);
+  const items = o.items.map(it => {
+    const ic = itCancelled(o, it);
+    return `<div class="oitem"><img src="${esc(imageOf(it))}" alt=""><div><b>${itemName(it)}</b><small>Qty ${Number(it.qty)} × ${money(it.price)}</small>
+      ${ic ? `<small style="color:#a93226">${byText(itCancelBy(o, it))} · Reason: ${esc(itReason(o, it) || "Not given")}</small>` : ""}</div>
+      ${ic ? '<span class="tag Cancelled" style="margin-left:auto">Cancelled</span>' : ""}</div>`;
+  }).join("");
+  const legs = (o.legs || []).length > 1 ? `<div class="route" style="display:block">${o.legs.map(l => `<small style="text-transform:none;letter-spacing:0">${esc(l.name)}: ${esc(l.from)} → ${SH.fmtKm(l.km)}${l.mode === "road" ? "" : " (approx.)"}</small>`).join("")}</div>` : "";
+  const boy = SH.boyOf(o.id);
+  const liveTotal = liveItems(o).reduce((t, it) => t + it.qty * it.price, 0), fullTotal = o.items.reduce((t, it) => t + it.qty * it.price, 0);
+  const canCancel = !cancelled && k !== "delivered";
+  return `<div class="trk"><div class="ocard">
+    <div class="ohead"><div><h3>Order #${esc(o.id)}</h3><small>Placed on ${fmtDT(n.placedAt)}${o.method ? " · " + esc(o.method) : ""}</small>
+      <small>Customer: ${esc(who)} · +91 ${esc(o.phone)}</small></div><span class="tag ${statusOf(o).cls}">${statusOf(o).label}</span></div>
+    <div class="route"><div><small>Coming from</small><b>${esc(from)}</b></div><span class="arr">→</span>
+      <div><small>Delivering to</small><b>${esc(to)}</b><small style="text-transform:none;letter-spacing:0">Phone: +91 ${esc(o.phone)}</small></div></div>
+    <div class="route"><div><small>Shortest path distance</small><b>${o.km ? SH.fmtKm(o.km) : "Not measured"}</b></div>
+      <div><small>Travel time (${SH.MIN_PER_KM} min per km)</small><b>${SH.fmtDur(n.deliveryAt - n.placedAt)}</b></div>
+      <div><small>${k === "delivered" ? "Delivered on" : cancelled ? "Was due on" : "Delivery date & time"}</small><b>${fmtDT(n.deliveryAt)}</b></div></div>${legs}
+    ${cancelled ? "" : `<div class="route"><div><small>Delivery boy</small><b>${boy[0]}</b></div><div><small>Delivery boy number</small><b>+91 ${boy[1]}</b></div></div>`}
+    <div class="oitems">${items}</div>
+    ${cancelled ? `<div class="reasonbox"><b>Order Cancelled on ${o.cancelledAt ? fmtDT(o.cancelledAt) : day(o.cancelledDate)}</b>${byText(cancelBy)}<br>Reason: ${esc(o.reason || "Not given")}<br>It had reached: ${esc(STEPS[reached][0])}${cancelBy === "owner" ? "<br>The customer was told in the shop's Messages." : ""}</div>`
+      : `<div class="ofoot"><div><small>${k === "delivered" ? "Delivered on" : "Delivery date & time"}</small><b>${fmtDT(n.deliveryAt)}</b>${k !== "delivered" ? `<small id="trkLeft">${timeLeft(n.deliveryAt - Date.now())}</small>` : ""}</div>
+         <div><small>Total${liveTotal !== fullTotal ? " (after cancelled products)" : ""}</small><b>${money(liveTotal)}</b></div></div>
+         <div class="bar"><div id="trkBar" style="width:${live.pct}%"></div></div>
+         <p style="margin:10px 0 4px"><b>Current location:</b> ${esc(STEPS[live.stage][1])}</p>`}
+    <ul class="timeline">${stepRows.join("")}</ul>
+    ${canCancel ? `<div class="actions" style="justify-content:flex-start;margin-top:18px"><button class="btn red" data-ocancel>Cancel Order</button></div>` : ""}
+    </div></div>`;
+}
+
+/* owner cancels the order: reason -> order cancelled -> message goes to that customer's account in the shop */
+function ownerCancelAsk(){
+  const o = curTrack(); if (!o) return;
+  const who = o.customer || customers.find(c => c.acct === o.acct)?.name || o.phone;
+  dialog(`<h2>Cancel order #${esc(o.id)}</h2>
+    <p class="muted" style="margin-bottom:10px">Write the reason. It will be sent to <b>${esc(who)}</b> in the shop's Messages.</p>
+    <textarea id="ocReason" placeholder="Write the reason here..."></textarea>
+    <p id="ocErr" style="color:#c0392b;min-height:22px"></p>
+    <div class="actions"><button class="btn light" data-close>Close</button><button class="btn red" data-ocsubmit>Submit</button></div>`);
+}
+function ownerCancelDo(){
+  const reason = $("ocReason").value.trim(), err = $("ocErr");
+  if (!reason){ err.textContent = "Please write the reason for cancelling."; return; }
+  const fresh = load("shopOrders", orders), o = fresh.find(x => x.id === trackOid);
+  if (!o){ err.textContent = "Order not found."; return; }
+  if (orderCancelled(o) || SH.stage(norm(o)).key === "delivered"){ $("box").close(); orders = fresh; render(); return; }
+  const now = Date.now(), names = liveItems(o).map(it => it.name + (it.size ? ` (${it.size})` : "") + " × " + it.qty).join(", ");
+  o.items.forEach(it => { if (!itCancelled(o, it)){ it.cancelled = true; it.reason = reason; it.cancelledAt = now; it.cancelledBy = "owner"; } });
+  o.status = "Cancelled"; o.reason = reason; o.cancelledAt = now; o.cancelledDate = ymd(now); o.cancelledBy = "owner";
+  if (!save("shopOrders", fresh)){ err.textContent = "Could not save. Storage is full or blocked."; return; }
+  orders = fresh; trackIdx = fresh.indexOf(o);
+  /* the message for that customer account (shop > Messages) */
+  if (o.acct){
+    const chats = load("shopChats", {});
+    const c = chats[o.acct] ||= {name:o.customer || o.name || o.phone, phone:o.acct.split("|")[1] || o.phone, msgs:[]};
+    c.msgs.push({from:"owner", type:"cancel", text:`Your order #${o.id} (${names}) was cancelled by the owner. Reason: ${reason}`, at:now});
+    save("shopChats", chats);
+  }
+  $("box").close(); render();
+}
+/* moves the progress bar every second; redraws only when the stage changes */
+setInterval(() => {
+  if (page !== "track" || $("box").open) return;
+  const o = curTrack(); if (!o) return;
+  const n = norm(o), st = SH.stage(n);
+  if (st.key + ":" + st.stage + ":" + o.items.map(it => it.cancelled ? 1 : 0).join("") !== trackSig) { render(); return; }
+  const bar = $("trkBar"), left = $("trkLeft");
+  if (bar) bar.style.width = st.pct + "%";
+  if (left) left.textContent = timeLeft(n.deliveryAt - Date.now());
+}, 1000);
+
+/* ===== side bar, account, logout ===== */
+const paintSide = () => $("sideName").textContent = owner.name;
+function closeSide(){ $("side").classList.remove("open"); $("sideBack").classList.remove("show"); }
+function ownerAcc(edit){
+  dialog(edit
+   ? `<h2>Account details</h2>Name<input id="oName" value="${esc(owner.name)}">Phone<input id="oPhone" value="${esc(owner.phone)}" maxlength="10">
+      <p id="accErr" style="color:#c0392b"></p>
+      <div class="actions"><button class="btn light" data-close>Cancel</button><button class="btn" data-saveacc>Save</button></div>`
+   : `<h2>Account details</h2><p>Name: <b>${esc(owner.name)}</b><br>Phone: <b>+91 ${esc(owner.phone)}</b></p>
+      <div class="actions"><button class="btn light" data-close>Close</button><button class="btn" data-editacc>Edit</button></div>`);
+}
+
+document.addEventListener("click", e => {
+  /* Sale Details: click a product row -> product details + who ordered it */
+  const srow = e.target.closest("tr[data-sale]");
+  if (srow && !e.target.closest("button")){ const [pid, name, key] = JSON.parse(srow.dataset.sale); saleDetails(pid, name, key); return; }
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if ("menu" in d) b.setAttribute("aria-expanded", document.querySelector(".links").classList.toggle("show"));
+  if ("shop" in d){ sessionStorage.setItem("fromOwner", "1"); window.location.href = SHOP_PAGE; }
+  if (d.page){ document.querySelector(".links").classList.remove("show"); document.querySelector(".menu").setAttribute("aria-expanded", false); open(d.page); }
+  if ("back" in d) open("customers");
+  if (d.customer) open("orders", customers[d.customer]);
+  if ("add" in d) productForm();
+  if (d.edit) productForm(+d.edit);
+  if (d.product) details(+d.product);
+  if (d.go){ pageNo = +d.go; render(); }
+  if (d.track) openTrack(+d.track);
+  if ("tback" in d) trackBack();
+  if ("close" in d) $("box").close();
+  if (d.ask) dialog(`<h2>Remove product?</h2><p>${esc(products[d.ask].name)} will be removed from your products.</p>
+    <div class="actions"><button class="btn light" data-close>No</button><button class="btn red" data-remove="${d.ask}">OK</button></div>`);
+  if (d.askh) dialog(`<h2>Delete sale?</h2><p>This row will be deleted from Sale Details.</p>
+    <div class="actions"><button class="btn light" data-close>No</button><button class="btn red" data-hide="${esc(d.askh)}">Delete</button></div>`);
+  if (d.askhc) dialog(`<h2>Delete cancelled row?</h2><p>This cancelled row will be deleted from Sale Details.</p>
+    <div class="actions"><button class="btn light" data-close>No</button><button class="btn red" data-hidec="${esc(d.askhc)}">Delete</button></div>`);
+  if (d.hidec){
+    const [oi, n] = d.hidec.split(":").map(Number);
+    if (orders[oi] && orders[oi].items[n]) orders[oi].items[n].hiddenSale = true;
+    save("shopOrders", orders); $("box").close(); render();
+  }
+  if (d.hide){
+    const [key, name, price, size] = JSON.parse(d.hide);
+    orders.filter(o => ymd(o.date) === key)
+      .forEach(o => o.items.forEach(it => { if (!itCancelled(o, it) && it.name === name && Number(it.price) === price && (it.size || "") === size) it.hiddenSale = true; }));
+    save("shopOrders", orders); $("box").close(); render();
+  }
+  if (d.remove){ const gone = products[+d.remove];
+    orders.forEach(o => o.items.forEach(it => { if (findProd(it) === gone && gone.cost != null) it.cost ??= Math.round(gone.cost * (SIZE_M[it.size] || 1)); }));
+    if (gone.catId){ const r = load("shopRemovedCat", []); r.push(gone.catId); save("shopRemovedCat", r); }
+    save("shopOrders", orders); products.splice(+d.remove, 1); save("shopProducts", products); $("box").close(); render(); }
+  if (d.askc) dialog(`<h2>Remove customer?</h2><p>${esc(customers[d.askc].name)} (+91 ${esc(customers[d.askc].phone)}) will be removed from your customer list.</p>
+    <div class="actions"><button class="btn light" data-close>No</button><button class="btn red" data-removec="${d.askc}">OK</button></div>`);
+  if (d.removec){ customers.splice(+d.removec, 1); save("shopCustomers", customers); $("box").close(); render(); }
+  if (d.dismiss) dialog(`<h2>Delete cancelled product?</h2><p>This cancelled product will be deleted from the Cancelled Products list.</p>
+    <div class="actions"><button class="btn light" data-close>No</button><button class="btn red" data-dodismiss="${esc(d.dismiss)}">Delete</button></div>`);
+  if (d.dodismiss){
+    const [oi, n] = d.dodismiss.split(":").map(Number);
+    if (orders[oi] && orders[oi].items[n]) orders[oi].items[n].hiddenCancel = true;
+    save("shopOrders", orders); $("box").close(); render();
+  }
+  if ("ocancel" in d) ownerCancelAsk();
+  if ("ocsubmit" in d) ownerCancelDo();
+
+  /* side bar */
+  if ("side" in d){ $("side").classList.add("open"); $("sideBack").classList.add("show"); }
+  if ("sacc" in d){ closeSide(); ownerAcc(false); }
+  if ("editacc" in d) ownerAcc(true);
+  if ("saveacc" in d){
+    const n = $("oName").value.trim(), p = $("oPhone").value.trim();
+    if (n && /^\d{10}$/.test(p)){ owner = {...owner, name:n, phone:p}; save("shopOwner", owner); paintSide(); ownerAcc(false); }
+    else $("accErr").textContent = "Enter a name and a 10-digit phone number.";
+  }
+  if ("smsg" in d){ closeSide(); open("messages"); }
+  if ("mback" in d) open("messages");
+  if (d.chat){ const c = load("shopChats", {})[d.chat]; open("chat", {name:c.name, phone:c.phone, acct:d.chat}); }
+
+  /* chat tools */
+  if ("send" in d) ownerSend($("chatText").value.trim());
+  if ("emoji" in d){ const eb = $("emojiBox"); eb.style.display = eb.style.display === "none" ? "flex" : "none"; }
+  if (d.emo){ $("chatText").value += d.emo; $("chatText").focus(); }
+  if ("attach" in d) $("chatFile").click();
+  if ("mic" in d) micToggle(b, "chatErr", media => ownerSend("", media));
+
+  if ("slogout" in d){ closeSide(); dialog(`<h2>Logout?</h2><p>Do you want to log out of the owner panel?</p>
+    <div class="actions"><button class="btn light" data-close>No</button><button class="btn red" data-dolog>Logout</button></div>`); }
+  if ("dolog" in d){ $("box").close(); sessionStorage.removeItem("fromOwner"); fetch("/api/logout", {method:"POST"}).catch(() => {}).finally(() => { location.href = "/security.html"; }); }
+});
+
+document.addEventListener("change", e => {
+  if (e.target.name === "reviews"){
+    const files = [...e.target.files];
+    $("reviewPrev").innerHTML = files.map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join("");
+    $("reviewCount").textContent = files.length + " photo" + (files.length === 1 ? "" : "s") + " selected";
+  }
+  if (e.target.id === "chatFile"){
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    mediaFromFile(f).then(m => ownerSend($("chatText").value.trim(), m)).catch(err => $("chatErr").textContent = err.message);
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "chatText"){ e.preventDefault(); ownerSend($("chatText").value.trim()); } });
+
+$("search").addEventListener("input", () => { pageNo = 1; render(); });
+
+/* live updates from the shop (other tab) */
+window.addEventListener("storage", e => {
+  if (e.key === "shopOrders") orders = load("shopOrders", []);
+  if (e.key === "shopCustomers") customers = load("shopCustomers", []);
+  if (e.key === "shopChats"){
+    if (page === "chat") fillOwnerChat(); else if (page === "messages") render();
+    return;
+  }
+  if ((e.key === "shopOrders" || e.key === "shopCustomers") && !$("box").open && page !== "chat") render();
+});
+
+(async () => {
+  let me = null;
+  try { const r = await fetch("/api/me", {cache:"no-store"}); if (r.ok) me = await r.json(); } catch(e){}
+  if (!me || !me.ok){ location.replace("/security.html"); return; }
+  if (me.role !== "owner"){ location.replace("/furnichar_shop.html"); return; }
+  let o = load("shopOwner", null);
+  if (!o || o.srcPhone !== me.phone) o = {name:me.name, phone:me.phone, srcPhone:me.phone};
+  owner = o; save("shopOwner", owner);
+  paintSide(); open("customers");
+})();
+window.addEventListener("load", () => setTimeout(() => { $("loader").style.opacity = 0; $("loader").style.visibility = "hidden"; }, 1000));
+</script>
+</body>
+</html>
