@@ -206,9 +206,10 @@ dialog img.pimg { width:100%; height:auto; max-height:340px; object-fit:cover; }
 </main>
 <dialog id="box"></dialog>
 
-<script src="/shared.js"></script>
+<script src="demo-api.js"></script>
+<script src="shared.js"></script>
 <script>
-const SHOP_PAGE = "/furnichar_shop.html";
+const SHOP_PAGE = "furnichar_shop.html";
 /* products with no place yet are kept at this real address */
 const DEFAULT_LOC = "Lower Parel, Mumbai, Maharashtra", DEFAULT_LAT = 18.9967, DEFAULT_LNG = 72.8302;
 const TRASH_ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
@@ -875,7 +876,7 @@ document.addEventListener("click", e => {
 
   if ("slogout" in d){ closeSide(); dialog(`<h2>Logout?</h2><p>Do you want to log out of the owner panel?</p>
     <div class="actions"><button class="btn light" data-close>No</button><button class="btn red" data-dolog>Logout</button></div>`); }
-  if ("dolog" in d){ $("box").close(); sessionStorage.removeItem("fromOwner"); fetch("/api/logout", {method:"POST"}).catch(() => {}).finally(() => { location.href = "/security.html"; }); }
+  if ("dolog" in d){ $("box").close(); sessionStorage.removeItem("fromOwner"); fetch("/api/logout", {method:"POST"}).catch(() => {}).finally(() => { location.href = "security.html"; }); }
 });
 
 document.addEventListener("change", e => {
@@ -907,8 +908,8 @@ window.addEventListener("storage", e => {
 (async () => {
   let me = null;
   try { const r = await fetch("/api/me", {cache:"no-store"}); if (r.ok) me = await r.json(); } catch(e){}
-  if (!me || !me.ok){ location.replace("/security.html"); return; }
-  if (me.role !== "owner"){ location.replace("/furnichar_shop.html"); return; }
+  if (!me || !me.ok){ location.replace("security.html"); return; }
+  if (me.role !== "owner"){ location.replace("furnichar_shop.html"); return; }
   let o = load("shopOwner", null);
   if (!o || o.srcPhone !== me.phone) o = {name:me.name, phone:me.phone, srcPhone:me.phone};
   owner = o; save("shopOwner", owner);
