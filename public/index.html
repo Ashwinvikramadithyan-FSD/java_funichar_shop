@@ -1,15 +1,53 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Furniture Shop</title></head>
-<body style="background:#1a120b">
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIVID Luxury | Furniture Shop</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; }
+body { font-family:Georgia, serif; font-style:italic; color:#e7dec8; background:#1a120b; display:flex; align-items:center; justify-content:center; padding:24px; }
+.hero { position:relative; width:100%; max-width:980px; min-height:520px; border-radius:18px; overflow:hidden; display:flex; align-items:center; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+.bg { position:absolute; inset:0; background:url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1600&q=80') center/cover; }
+.shade { position:absolute; inset:0; background:linear-gradient(90deg, rgba(12,8,4,.92) 0%, rgba(12,8,4,.55) 60%, rgba(12,8,4,.25) 100%); }
+.box { position:relative; z-index:2; padding:48px; max-width:520px; }
+.brand { font-size:clamp(2.2rem,7vw,3.4rem); letter-spacing:6px; color:#d5aea1; text-transform:uppercase; font-style:normal; font-weight:700; }
+.brand span { color:#a68966; }
+.tag { margin-top:6px; letter-spacing:4px; font-size:.75rem; text-transform:uppercase; color:#a68966; }
+p.desc { margin:22px 0 30px; line-height:1.8; font-size:1.05rem; color:#e7dec8; }
+.btns { display:flex; gap:14px; flex-wrap:wrap; }
+a.btn { display:inline-block; padding:14px 28px; border:1px solid #d5aea1; color:#d5aea1; text-decoration:none; letter-spacing:2px; font-size:.78rem; text-transform:uppercase; font-style:normal; transition:.3s; }
+a.btn.fill { background:#d5aea1; color:#1a120b; }
+a.btn:hover { background:#fff; color:#1a120b; border-color:#fff; }
+.note { margin-top:26px; font-size:.8rem; color:#b9ab8f; line-height:1.6; }
+@media (max-width:600px) { .box { padding:30px 22px; } .hero { min-height:480px; } }
+</style>
+</head>
+<body>
+<main class="hero">
+  <div class="bg"></div><div class="shade"></div>
+  <div class="box">
+    <div class="brand">VIVID<span>.</span></div>
+    <div class="tag">Luxury Furniture Atelier</div>
+    <p class="desc">Architectural forms for living. Browse the lookbook, choose your size, and order with live delivery tracking, all in one place.</p>
+    <div class="btns">
+      <a class="btn fill" id="go" href="security.html">Enter The Shop</a>
+      <a class="btn" href="security.html">Owner Login</a>
+    </div>
+    <p class="note">Demo version: your account and orders are saved only in this browser.</p>
+  </div>
+</main>
 <script>
-/* opens the right page: logged in -> shop / owner panel, otherwise -> login */
-let go = "security.html";
+/* if you are already logged in, the main button opens your page directly */
 try {
   const s = JSON.parse(localStorage.getItem("demo_session"));
-  if (s && s.exp > Date.now()) go = s.role === "owner" ? "owner.html" : "furnichar_shop.html";
+  if (s && s.exp > Date.now()){
+    const b = document.getElementById("go");
+    b.href = s.role === "owner" ? "owner.html" : "furnichar_shop.html";
+    b.textContent = s.role === "owner" ? "Open Owner Panel" : "Continue Shopping";
+  }
 } catch (e) {}
-location.replace(go);
 </script>
-<noscript><a href="security.html">Open the shop</a></noscript>
-</body></html>
+</body>
+</html>
